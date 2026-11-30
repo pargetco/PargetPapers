@@ -1,7 +1,7 @@
 "use strict";
 const recipes=window.recipes||[];
 const main=document.querySelector("#main");
-const groups={"From the stove":[1,4,6,8,15,16,21,25,30,34,37],"Pasta & grains":[3,10,11,13,14,32,33,36,44],"From the coast":[9,17,18,19,31,42],"Small plates":[7,12,22,23,24,38,39],"Garden & sides":[5,28,35,40],"The pantry":[20,29,41,43],"Bread & dough":[2,26,27]};
+const groups={"From the stove":[1,4,6,8,15,16,21,25,30,34,37],"Pasta & grains":[3,10,11,13,14,32,33,36,44],"From the coast":[9,17,18,19,31,42],"Small plates":[7,12,22,23,24,38,39],"Garden & sides":[5,28,35,40,46],"The pantry":[20,29,41,43,45],"Bread & dough":[2,26,27]};
 const category=r=>Object.keys(groups).find(k=>groups[k].includes(r.n))||"From the stove";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=r=>r.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
