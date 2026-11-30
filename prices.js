@@ -1,14 +1,12 @@
 /* Parget Papers price benchmark, maintainable pack rates and explicit recipe ingredient mappings. */
 const priceBenchmark={
   "date": "30 November 2026",
-  "method": "Indicative UK supermarket benchmark. Selected prices checked; other rates and quantity conversions estimated. No loyalty or promotional discounts. Ingredients used, not checkout spend. Optional listed ingredients included; water and already-prepared components not charged twice. Ranges use midpoints; alternatives use representative ingredients. Wild garlic valued at purchased equivalent. Chakhokhbili includes the full homemade adjika batch (leftover paste retained).",
+  "method": "Indicative UK supermarket benchmark, compiled 30 November 2026. Selected listed prices checked against retailers and comparison sites; most rates and quantity conversions are working estimates, not independently verified. No promotional or loyalty discounts assumed. Costs cover quantities listed, not full packets at checkout. Optional listed ingredients are included. Tap water and already-prepared components are not charged twice. Ingredient ranges use midpoints; alternatives use representative ingredients. Wild garlic is valued at a purchased equivalent. Chakhokhbili includes the full homemade adjika batch (leftover paste retained).",
   "sources": [
-    "https://www.tesco.com/shop/en-GB/products/317862312",
-    "https://www.tesco.com/shop/en-GB/products/290921181",
-    "https://www.tesco.com/shop/en-GB/products/330759085",
-    "https://www.tesco.com/shop/en-GB/products/292686490",
+    "https://www.hellosupermarket.co.uk/product/5054775188321",
+    "https://mygrocerypal.co.uk/product/prod_1767624462383_ufnvayst",
     "https://www.waitrose.com/ecom/products/no1-dover-sole-whole/046604-22983-22984",
-    "https://www.tesco.com/shop/en-GB/browse/groceries-and-essentials/fresh-food/chilled-fish-and-seafood/fresh-fish-fillets/all"
+    "https://www.tesco.com/shop/en-GB/products/317862312"
   ]
 };
 const ingredientPrices={
@@ -889,7 +887,9 @@ const costMoney=n=>"£"+n.toFixed(2);
 function ingredientLineCost(n,i){const line=recipePriceLines[n]?.[i];if(!line)return null;const [key,qty]=line,[price,pack]=ingredientPrices[key];return price*qty/pack}
 function recipeCost(n){const lines=recipePriceLines[n];return lines?lines.reduce((sum,_,i)=>sum+ingredientLineCost(n,i),0):null}
 function costPortions(r){const details=r.md.split("\n").find(s=>s.startsWith("**"))?.replace(/^\*\*|\*\*$/g,"")||"";const f=recipeFacts(r,details);return f.base||null}
+const batchYields={12:[24,"canapé"],20:[200,"100 g"],43:[225,"100 g"],41:[1000,"100 ml"]};
+function batchUnitCost(r,total){const y=batchYields[r.n];return y?costMoney(total*(y[1]==="canapé"?1:100)/y[0])+" / "+y[1]:""}
 function costIndex(r){const total=recipeCost(r.n);if(total===null)return "";const base=costPortions(r);return '<span class="index-cost">Est. '+costMoney(base?total/base:total)+(base?' / serving':' / batch')+'</span>'}
-function costMarkup(r,details){const total=recipeCost(r.n),base=costPortions(r);if(total===null)return "";return '<div class="fact cost-fact"><span class="fact-label">Est. '+(base?'cost / serving':'batch cost')+'</span><strong id="cost-unit">'+costMoney(base?total/base:total)+'</strong><span class="fact-extra" id="cost-total">'+(base?'Total '+costMoney(total):'')+'</span></div>'}
-function costNote(r){return '<details class="cost-note"><summary>About the price estimate · '+priceBenchmark.date+'</summary><p>'+esc(priceBenchmark.method)+'</p><p>Serving ranges use the first stated serving count. Actual shop prices, brands and pack sizes vary; costs exclude energy and delivery.</p><p>Sample benchmark sources: '+priceBenchmark.sources.map((u,i)=>'<a href="'+u+'" target="_blank" rel="noopener">'+(i===4?'Waitrose':'Tesco')+' '+(i+1)+'</a>').join(' · ')+'</p></details>'}
-function updateRecipeCost(r,factor){const total=recipeCost(r.n);if(total===null)return;const base=costPortions(r),unit=document.querySelector("#cost-unit"),sum=document.querySelector("#cost-total");if(unit)unit.textContent=costMoney(base?total/base:total*factor);if(sum)sum.textContent=base?"Total "+costMoney(total*factor):"";const labels=[...document.querySelectorAll(".component ul li label")];labels.forEach((label,i)=>{let price=label.querySelector(".ingredient-cost");if(!price){price=document.createElement("small");price.className="ingredient-cost";label.append(price)}const value=ingredientLineCost(r.n,i);price.textContent=value===null||value===0?"":costMoney(value*factor)});}
+function costMarkup(r,details){const total=recipeCost(r.n),base=costPortions(r);if(total===null)return "";return '<div class="fact cost-fact"><span class="fact-label">Est. '+(base?'cost / serving':'batch cost')+'</span><strong id="cost-unit">'+costMoney(base?total/base:total)+'</strong><span class="fact-extra" id="cost-total">'+(base?'Total '+costMoney(total):batchUnitCost(r,total))+'</span></div>'}
+function costNote(r){return '<details class="cost-note"><summary>About the price estimate · '+priceBenchmark.date+'</summary><p>'+esc(priceBenchmark.method)+'</p><p>Serving ranges use the first stated serving count. Actual shop prices, brands and pack sizes vary; costs exclude energy and delivery.</p><p>Sample benchmark sources: '+priceBenchmark.sources.map((u,i)=>'<a href="'+u+'" target="_blank" rel="noopener">'+["Butter price comparison","White crab price comparison","Waitrose Dover sole","Tesco white crab"][i]+'</a>').join(' · ')+'</p></details>'}
+function updateRecipeCost(r,factor){const total=recipeCost(r.n);if(total===null)return;const base=costPortions(r),unit=document.querySelector("#cost-unit"),sum=document.querySelector("#cost-total");if(unit)unit.textContent=costMoney(base?total/base:total*factor);if(sum)sum.textContent=base?"Total "+costMoney(total*factor):batchUnitCost(r,total);const labels=[...document.querySelectorAll(".component ul li label")];labels.forEach((label,i)=>{let price=label.querySelector(".ingredient-cost");if(!price){price=document.createElement("small");price.className="ingredient-cost";label.append(price)}const value=ingredientLineCost(r.n,i);price.textContent=value===null||value===0?"":costMoney(value*factor)});}
