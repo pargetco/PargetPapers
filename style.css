@@ -158,3 +158,6 @@ footer.publisher-colophon{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:2
 /* Keep the approved ornament restrained and never let it interfere with print or shopping controls. */
 .print-ornament.tail img{width:155px;max-width:100%}
 @media print{.print-ornament.tail img{width:110px;height:auto;max-height:22px}.shopping-view .recipe-body .print-folio{display:none}.cooking .recipe-body .print-ornament.tail{display:none}header,footer,.actions,.recipe-view-switch,.shopping-tools{display:none!important}}
+
+/* Colophon contact — a quiet, clickable email address. */
+.publisher-colophon .colophon-contact{display:inline-block;margin-top:7px;color:var(--red);font:400 12px/1.5 var(--sans);letter-spacing:0;text-transform:none;text-decoration:none;overflow-wrap:anywhere}.publisher-colophon .colophon-contact:hover,.publisher-colophon .colophon-contact:focus-visible{text-decoration:underline}
